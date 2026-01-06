@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>East Win – Wingo Simulator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#0a0f1c;
+  font-family:system-ui,Arial;
+  color:#e5e7eb;
+}
+
+/* HEADER */
+.header{
+  background:#020617;
+  padding:12px 14px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #1f2937;
+}
+.logo{font-weight:700;letter-spacing:1px}
+.wallet{
+  background:#111827;
+  padding:6px 10px;
+  border-radius:8px;
+  font-size:14px;
+}
+
+/* APP */
+.app{
+  max-width:430px;
+  margin:auto;
+  padding:12px;
+}
+
+/* PERIOD */
+.period{
+  display:flex;
+  justify-content:space-between;
+  font-size:13px;
+  opacity:.9;
+  margin-bottom:6px;
+}
+
+/* TIMER */
+.timer{
+  text-align:center;
+  font-size:44px;
+  font-weight:600;
+  margin:8px 0;
+}
+
+/* MULTIPLIER */
+.multi{
+  display:flex;
+  gap:6px;
+  margin-bottom:10px;
+}
+.multi button{
+  flex:1;
+  padding:8px 0;
+  border:none;
+  border-radius:8px;
+  background:#111827;
+  color:#e5e7eb;
+}
+.multi .active{background:#16a34a}
+
+/* BIG SMALL */
+.bigsmall{
+  display:flex;
+  border-radius:12px;
+  overflow:hidden;
+  margin-bottom:10px;
+}
+.bigsmall div{
+  flex:1;
+  text-align:center;
+  padding:12px 0;
+  font-weight:600;
+}
+.big{background:#7c2d12}
+.small{background:#1e3a8a}
+
+/* COLORS */
+.colors{
+  display:flex;
+  gap:8px;
+  margin-bottom:10px;
+}
+.colors button{
+  flex:1;
+  padding:14px 0;
+  border:none;
+  border-radius:10px;
+  font-weight:700;
+  color:#fff;
+}
+.red{background:#dc2626}
+.green{background:#16a34a}
+.violet{background:#7c3aed}
+
+/* BET */
+.bet input{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:8px;
+  background:#111827;
+  color:#fff;
+  font-size:16px;
+}
+
+/* HISTORY */
+.history{
+  margin-top:10px;
+  font-size:13px;
+}
+.row{
+  display:flex;
+  justify-content:space-between;
+  padding:6px 0;
+  border-bottom:1px solid #1f2937;
+}
+
+/* POPUP */
+.popup{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.6);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:99;
+}
+.popbox{
+  width:85%;
+  background:linear-gradient(180deg,#fb923c,#ef4444);
+  border-radius:18px;
+  padding:18px;
+  text-align:center;
+}
+.ticket{
+  background:#fff;
+  color:#000;
+  border-radius:10px;
+  padding:12px;
+  margin:10px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <div class="logo">EAST WIN</div>
+  <div class="wallet">Wallet: <b><span id="wallet">10000</span></b></div>
+</div>
+
+<div class="app">
+
+  <div class="period">
+    <div>Period: <span id="period">202601060001</span></div>
+    <div>WinGo 1 Min</div>
+  </div>
+
+  <div class="timer" id="timer">30</div>
+
+  <div class="multi">
+    <button class="active">Random</button>
+    <button>X1</button>
+    <button>X5</button>
+    <button>X10</button>
+    <button>X20</button>
+  </div>
+
+  <div class="bigsmall">
+    <div class="big">Big</div>
+    <div class="small">Small</div>
+  </div>
+
+  <div class="colors">
+    <button class="green" onclick="select('Green')">Green</button>
+    <button class="violet" onclick="select('Violet')">Violet</button>
+    <button class="red" onclick="select('Red')">Red</button>
+  </div>
+
+  <div class="bet">
+    <input id="amt" type="number" value="100" placeholder="Bet Amount">
+  </div>
+
+  <div class="history" id="history"></div>
+
+</div>
+
+<!-- POPUP -->
+<div class="popup" id="popup">
+  <div class="popbox">
+    <h3>Congratulations</h3>
+    <div>Result: <b id="resColor"></b></div>
+    <div class="ticket">
+      <div>Bonus</div>
+      <h2>₹ <span id="bonus"></span></h2>
+      <div style="font-size:12px">3 seconds auto close</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let wallet=10000;
+let time=30;
+let selected="";
+let period=202601060001;
+
+function select(c){selected=c;}
+
+setInterval(()=>{
+  time--;
+  document.getElementById("timer").innerText=time;
+  if(time===0){
+    play();
+    time=30;
+    period++;
+    document.getElementById("period").innerText=period;
+  }
+},1000);
+
+function play(){
+  let amt=Number(document.getElementById("amt").value);
+  if(!selected || amt<=0 || wallet<amt) return;
+
+  wallet-=amt; // BET MINUS
+  document.getElementById("wallet").innerText=wallet;
+
+  let colors=["Green","Red","Violet"];
+  let win=colors[Math.floor(Math.random()*3)];
+
+  if(selected===win){
+    let bonus=amt*2;
+    wallet+=bonus;
+    document.getElementById("wallet").innerText=wallet;
+    showPopup(win,bonus);
+  }
+
+  let r=document.createElement("div");
+  r.className="row";
+  r.innerHTML=`<span>${period}</span><span>${win}</span>`;
+  document.getElementById("history").prepend(r);
+
+  selected="";
+}
+
+function showPopup(color,bonus){
+  document.getElementById("resColor").innerText=color;
+  document.getElementById("bonus").innerText=bonus;
+  let p=document.getElementById("popup");
+  p.style.display="flex";
+  setTimeout(()=>p.style.display="none",3000);
+}
+</script>
+
+</body>
+  </html>
